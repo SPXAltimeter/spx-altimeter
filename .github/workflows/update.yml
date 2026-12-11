@@ -2,8 +2,11 @@ name: Update SPX Altimeter data
 
 on:
   schedule:
-    # 22:30 UTC = 06:30 JST = well after the US market close (16:00 ET / 20:00-21:00 UTC
+    # 22:30 UTC = 07:30 JST = well after the US market close (16:00 ET / 20:00-21:00 UTC
     # depending on DST). Gives Yahoo's daily bar time to finalize.
+    # GitHub may start scheduled runs hours late under load. fetch_public.py
+    # skips a same-day bar whose US session hasn't finished, so a late run that
+    # lands during US trading hours still publishes the previous close.
     - cron: "30 22 * * 1-5"
   workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
 

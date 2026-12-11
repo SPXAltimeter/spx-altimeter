@@ -76,9 +76,11 @@ permissions → Save.**
   see live-ish data (from the sample `data/latest.json` already in the repo).
 - **Settings → Actions → your workflow → Run workflow** to trigger it
   manually once, confirm it commits an updated `data/latest.json`.
-- After that, it runs weekdays at 22:30 UTC (06:30 JST) automatically — see
+- After that, it runs weekdays at 22:30 UTC (07:30 JST) automatically — see
   the cron line in `.github/workflows/update.yml` if you want a different
-  time.
+  time. GitHub can start scheduled runs several hours late (delays of 4-23
+  hours were seen in Nov-Dec 2026). `fetch_public.py` skips a bar whose US
+  session hasn't finished, so a late run never publishes an intraday price.
 
 ---
 
@@ -115,8 +117,9 @@ permissions → Save.**
      up (e.g. run `openssl rand -hex 20` or just mash the keyboard — this is
      only to stop strangers from POSTing fake messages to your bot).
 4. **Settings → Triggers → Cron Triggers → Add Cron Trigger.** Use
-   `35 22 * * 1-5` (5 minutes after the data update, weekdays, UTC) so the
-   daily push always has fresh numbers.
+   `35 22 * * 1-5` (5 minutes after the scheduled data update, weekdays,
+   UTC = 07:35 JST). If GitHub starts the data update late (see A5), this
+   push carries the previous trading day's reading.
 5. Note your Worker's URL, shown at the top of the page:
    `https://spx-altimeter-bot.<your-subdomain>.workers.dev`
 

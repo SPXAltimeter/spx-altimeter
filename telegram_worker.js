@@ -114,7 +114,7 @@ async function handleUpdate(update, env) {
 
   if (text === "/subscribe") {
     await env.SUBSCRIBERS.put(`chat:${chatId}`, "1");
-    await sendMessage(env, chatId, "Subscribed. You'll get one message a day after the data updates (~06:30 JST / 21:30 UTC). Send /unsubscribe any time.");
+    await sendMessage(env, chatId, "Subscribed. You'll get one message a day on weekdays. Send /unsubscribe any time.");
     return;
   }
 
