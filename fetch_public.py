@@ -16,6 +16,7 @@ import json
 import math
 import os
 import sys
+import time
 import urllib.request
 
 AU = -133.011205444447
@@ -28,6 +29,10 @@ YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC"
          "?range=2y&interval=1d")
 RECENT_WEEKS = 110
 RECENT_DAYS = 400
+# Yahoo stamps ^GSPC's final close 20-30 minutes after the 16:00 ET bell
+# (e.g. 21:26 UTC for a 21:00 UTC close), so a same-day bar is not treated as
+# final until this long after the regular session ends.
+SETTLE_SEC = 45 * 60
 
 
 def days_in_month(y, m):
@@ -46,7 +51,30 @@ def position(price, t):
     return (math.log(price) - (AU + BU * t) + WIDTH) / WIDTH * 100.0
 
 
-def fetch():
+def drop_unfinished(rows, meta, now_ts):
+    """Drop the last daily bar if its US regular session has not finished
+    (plus SETTLE_SEC), so an in-progress price is never published as a close.
+
+    GitHub's scheduled runs can start many hours late; one that lands inside
+    US trading hours would otherwise see a partial bar as the latest row.
+    Uses Yahoo's own session times (meta.currentTradingPeriod.regular), which
+    also cover early-close days. Without them, a same-UTC-day bar counts as
+    unfinished until 21:45 UTC (the winter close plus the settle margin).
+    """
+    if not rows:
+        return rows
+    reg = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    start, end = reg.get("start"), reg.get("end")
+    if start is not None and end is not None:
+        session_day = datetime.datetime.fromtimestamp(start, datetime.timezone.utc).date()
+        unfinished = rows[-1][0] == session_day and now_ts < end + SETTLE_SEC
+    else:
+        now = datetime.datetime.fromtimestamp(now_ts, datetime.timezone.utc)
+        unfinished = rows[-1][0] == now.date() and (now.hour, now.minute) < (21, 45)
+    return rows[:-1] if unfinished else rows
+
+
+def fetch(now_ts=None):
     req = urllib.request.Request(YAHOO, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=25) as r:
         d = json.load(r)
@@ -56,6 +84,10 @@ def fetch():
     rows = [(datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date(), c, h, o, lo)
             for t, c, h, o, lo in zip(ts, q["close"], q["high"], q["open"], q["low"])
             if c and h and o and lo]
+    kept = drop_unfinished(rows, res.get("meta") or {}, time.time() if now_ts is None else now_ts)
+    if len(kept) < len(rows):
+        print(f"skipped unfinished bar for {rows[-1][0]} (US session still open or close not final)")
+    rows = kept
     if not rows:
         raise RuntimeError("Yahoo response had no usable rows")
     last_date, last_close = rows[-1][0], rows[-1][1]
