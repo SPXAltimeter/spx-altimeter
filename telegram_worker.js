@@ -46,14 +46,27 @@ async function sendMessage(env, chatId, text, extra = {}) {
       ...extra,
     }),
   });
-  if (!r.ok) console.log("sendMessage failed", r.status, await r.text());
-  return r;
+  if (r.ok) return { ok: true, gone: false };
+  const body = await r.text();
+  console.log("sendMessage failed", r.status, body);
+  // 403 = blocked the bot / account deleted; "chat not found" = chat no longer exists.
+  return { ok: false, gone: r.status === 403 || (r.status === 400 && /chat not found/i.test(body)) };
 }
 
 async function fetchLatest(env) {
   const r = await fetch(env.DATA_URL, { cf: { cacheTtl: 0 } });
   if (!r.ok) throw new Error(`data fetch HTTP ${r.status}`);
   return r.json();
+}
+
+const SITE = "https://spxaltimeter.github.io/spx-altimeter/";
+
+/** "+0.6 (1 day) / ..." line, or null while latest.json has no chg field. */
+function renderChange(d) {
+  const parts = [["d1", "1 day"], ["m1", "1 month"], ["y1", "1 year"]]
+    .filter(([k]) => d.chg && d.chg[k])
+    .map(([k, label]) => `${d.chg[k].pt >= 0 ? "+" : ""}${d.chg[k].pt.toFixed(1)} (${label})`);
+  return parts.length ? `Change in points: ${parts.join(" / ")}` : null;
 }
 
 function fmt(v) {
@@ -68,6 +81,7 @@ function renderReading(d) {
     `<b>SPX Altimeter</b> — ${d.date}`,
     ``,
     `Altitude: <b>${d.alt_c.toFixed(1)}%</b>  (this month's high: ${d.alt_h.toFixed(1)}%)`,
+    renderChange(d),
     `${rest} points to the 100% ceiling`,
     `S&amp;P 500 close: ${fmt(d.close)}`,
     ``,
@@ -77,9 +91,9 @@ function renderReading(d) {
     ``,
     `This is a description of where the price sits in a historical channel,
 not a trading signal — 30 backtested rules using this indicator all failed
-to beat buy-and-hold. Full writeup: see the site below.`,
+to beat buy-and-hold. Full writeup: ${SITE}`,
   ];
-  return lines.join("\n");
+  return lines.filter((l) => l !== null).join("\n");
 }
 
 const HELP = [
@@ -132,8 +146,15 @@ async function handleUpdate(update, env) {
  * reads at this volume, so this scales to several thousand subscribers
  * before you'd need to page through list() cursors (already handled below)
  * or upgrade off the free tier. */
-async function sendDaily(env) {
+async function sendDaily(env, { force = false } = {}) {
   const d = await fetchLatest(env);
+  // The cron fires hourly; only a trading day not yet sent goes out. Marked
+  // before the fan-out so a crash midway can't re-send to everyone each hour.
+  if (!force) {
+    const last = await env.SUBSCRIBERS.get("meta:last_sent");
+    if (last && d.date <= last) return;
+    await env.SUBSCRIBERS.put("meta:last_sent", d.date);
+  }
   const text = renderReading(d);
   let cursor;
   let sent = 0;
@@ -142,8 +163,9 @@ async function sendDaily(env) {
     for (const key of page.keys) {
       const chatId = key.name.slice("chat:".length);
       try {
-        await sendMessage(env, chatId, text);
-        sent++;
+        const r = await sendMessage(env, chatId, text);
+        if (r.ok) sent++;
+        else if (r.gone) await env.SUBSCRIBERS.delete(key.name);
       } catch (e) {
         console.log("daily send failed for", chatId, e.message);
       }
@@ -235,7 +257,7 @@ export default {
     if (url.pathname === "/cron-test" && url.searchParams.get("key") === env.WEBHOOK_SECRET) {
       // Manual trigger for testing the daily push without waiting for the
       // real cron. Gated behind the same secret so it isn't a public toggle.
-      await sendDaily(env);
+      await sendDaily(env, { force: true });
       return new Response("daily push sent");
     }
 

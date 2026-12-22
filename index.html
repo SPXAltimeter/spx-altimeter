@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#12161b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%93%88</text></svg>">
 <title>SPX Altimeter</title>
+<link rel="canonical" href="https://spxaltimeter.github.io/spx-altimeter/">
+<link rel="alternate" hreflang="en" href="https://spxaltimeter.github.io/spx-altimeter/">
+<link rel="alternate" hreflang="ja" href="https://spxaltimeter.github.io/spx-altimeter/ja/">
+<link rel="alternate" hreflang="x-default" href="https://spxaltimeter.github.io/spx-altimeter/">
 <meta property="og:title" content="SPX Altimeter">
 <meta property="og:description" content="A 0-100% gauge for where the S&amp;P 500 sits in its long-run log channel, plus the backtests that show it isn't a trading signal.">
 <meta property="og:type" content="website">
@@ -180,6 +184,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
 .dl{font-size:11px;fill:var(--mut)}
 .dt2{font-size:12px;fill:var(--ink2);font-weight:700}
 .dax{stroke:var(--line);stroke-width:1}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;font-size:13px}
+.links a{color:var(--s1)}
 </style>
 </head>
 <body>
@@ -188,6 +194,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
   <h1>📈 SPX Altimeter</h1>
 </header>
 <p class="sub">How far the S&amp;P 500 is flying inside its 1871–2026 log channel</p>
+
+<nav class="links"><a href="ja/" hreflang="ja" lang="ja">日本語</a><a href="https://t.me/spx_altimeter_bot">Telegram bot (free daily reading)</a></nav>
 
 <div class="stale" id="stale"></div>
 
@@ -201,6 +209,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
     <table><tbody>
       <tr><td>S&amp;P 500 close</td><td id="close" style="font-size:19px;font-weight:700">--</td></tr>
       <tr><td>This month's high</td><td id="high">--</td></tr>
+      <tr><td style="white-space:nowrap">Altitude change, points<br><span style="font-size:11.5px;color:var(--mut)">1 day / 1 month / 1 year</span></td><td id="chg">--</td></tr>
+      <tr><td>Historical rank</td><td id="rank">--</td></tr>
       <tr><td>Data date (UTC)</td><td id="date">--</td></tr>
     </tbody></table>
     <div class="gauge"><i id="gauge" style="width:0%"></i></div>
@@ -617,6 +627,11 @@ fetch('data/latest.json',{cache:'no-store'}).then(r=>{
   document.getElementById('rest').textContent=(100-d.alt_c).toFixed(1);
   document.getElementById('close').textContent=F(d.close);
   document.getElementById('high').textContent=F(d.high)+' (altitude '+d.alt_h.toFixed(1)+'%)';
+  const chg=k=>{const c=d.chg&&d.chg[k];
+    if(!c)return '--';
+    return '<span class="'+(c.pt>=0?'up':'dn')+'">'+(c.pt>=0?'+':'')+c.pt.toFixed(1)+'</span>';};
+  document.getElementById('chg').innerHTML=chg('d1')+' / '+chg('m1')+' / '+chg('y1');
+  if(d.rank)document.getElementById('rank').textContent=d.rank.higher+' of '+d.rank.months.toLocaleString()+' months since '+d.rank.since+' closed higher (top '+d.rank.top_pct.toFixed(1)+'%)';
   document.getElementById('date').textContent=d.date+' · updated '+d.updated_utc;
   document.getElementById('gauge').style.width=Math.max(0,Math.min(100,d.alt_c))+'%';
   const rows=[100,98,95,75,50,25,0].map(k=>{

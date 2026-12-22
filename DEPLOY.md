@@ -117,9 +117,10 @@ permissions → Save.**
      up (e.g. run `openssl rand -hex 20` or just mash the keyboard — this is
      only to stop strangers from POSTing fake messages to your bot).
 4. **Settings → Triggers → Cron Triggers → Add Cron Trigger.** Use
-   `35 22 * * 1-5` (5 minutes after the scheduled data update, weekdays,
-   UTC = 07:35 JST). If GitHub starts the data update late (see A5), this
-   push carries the previous trading day's reading.
+   `50 * * * *` (hourly, every day). The Worker sends only when
+   `data/latest.json` has a trading day it hasn't sent yet, so subscribers
+   get one message per trading day, within about an hour of the data update
+   however late GitHub runs it (see A5).
 5. Note your Worker's URL, shown at the top of the page:
    `https://spx-altimeter-bot.<your-subdomain>.workers.dev`
 

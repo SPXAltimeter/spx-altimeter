@@ -7,6 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPX Altimeter">
 <title>SPX Altimeter</title>
+<link rel="canonical" href="https://spxaltimeter.github.io/spx-altimeter/ja/">
+<link rel="alternate" hreflang="en" href="https://spxaltimeter.github.io/spx-altimeter/">
+<link rel="alternate" hreflang="ja" href="https://spxaltimeter.github.io/spx-altimeter/ja/">
+<link rel="alternate" hreflang="x-default" href="https://spxaltimeter.github.io/spx-altimeter/">
+<meta name="description" content="S&amp;P500が1932年以降の対数チャネルのどの高さにいるかを0〜100%の「高度」で表示。1871年からの長期チャートと、30の売買ルールがバイ&amp;ホールドに勝てなかった検証結果も掲載。">
+<meta property="og:title" content="SPX Altimeter">
+<meta property="og:description" content="S&amp;P500が長期の対数チャネルのどの高さにいるかを0〜100%で表示。売買シグナルにならないことを示した検証結果つき。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%93%88</text></svg>">
 <style>
 :root{color-scheme:light;
@@ -170,6 +179,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
 .dl{font-size:11px;fill:var(--mut)}
 .dt2{font-size:12px;fill:var(--ink2);font-weight:700}
 .dax{stroke:var(--line);stroke-width:1}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;font-size:13px}
+.links a{color:var(--s1)}
 </style>
 </head>
 <body>
@@ -179,6 +190,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
   <h1>SPX Altimeter</h1>
 </header>
 <p class="sub">S&amp;P500 が対数回帰チャネルのどの高さを飛んでいるか</p>
+
+<nav class="links"><a href="../" hreflang="en" lang="en">English</a><a href="https://t.me/spx_altimeter_bot">Telegram bot（英語・無料の日次配信）</a></nav>
 
 <div class="stale" id="stale"></div>
 
@@ -193,6 +206,8 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
       <tr><td>S&amp;P500 終値</td><td id="close" style="font-size:19px;font-weight:700">--</td></tr>
       <tr><td>当月高値</td><td id="high">--</td></tr>
       <tr><td>到達済みの節目</td><td id="lev">--</td></tr>
+      <tr><td style="white-space:nowrap">高度の変化（ポイント）<br><span style="font-size:11.5px;color:var(--mut)">前日 / 1か月前 / 1年前との差</span></td><td id="chg">--</td></tr>
+      <tr><td>歴史上の順位</td><td id="rank">--</td></tr>
       <tr><td>データ日付</td><td id="date">--</td></tr>
     </tbody></table>
     <div class="gauge"><i id="gauge" style="width:0%"></i></div>
@@ -654,6 +669,11 @@ fetch(API,{cache:'no-store'}).then(r=>{
   document.getElementById('high').textContent=F(d.high)+'（高度 '+d.alt_h.toFixed(1)+'%）';
   document.getElementById('lev').textContent=lvl?lvl+'%':'なし（85%未満）';
   const upd=new Date(d.updated_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'});
+  const chg=k=>{const c=d.chg&&d.chg[k];
+    if(!c)return '--';
+    return '<span class="'+(c.pt>=0?'up':'dn')+'">'+(c.pt>=0?'+':'')+c.pt.toFixed(1)+'</span>';};
+  document.getElementById('chg').innerHTML=chg('d1')+' / '+chg('m1')+' / '+chg('y1');
+  if(d.rank)document.getElementById('rank').textContent='上位 '+d.rank.top_pct.toFixed(1)+'%（'+d.rank.since+'以降の'+d.rank.months.toLocaleString()+'か月中、上は'+d.rank.higher+'か月）';
   document.getElementById('date').textContent=d.date+' ／ 更新 '+upd;
   document.getElementById('gauge').style.width=Math.max(0,Math.min(100,d.alt_c))+'%';
   const rows=[100,98,95,75,50,25,0].map(k=>{

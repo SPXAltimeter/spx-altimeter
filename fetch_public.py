@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """SPX Altimeter (global, public) — daily data updater for GitHub Actions.
 
-Writes two public JSON files, no personal data, no LINE dependency:
+Writes these public JSON files, no personal data, no LINE dependency:
   data/latest.json — current altitude, level, channel prices (mirrors N100's
                       latest.json but with no personal fields)
   data/weeks.json   — recent weekly + daily bars, for the chart to splice in
                       after the page's embedded data goes stale (same technique
                       as the private N100 deployment's weeks.json)
+  data/history.json — month-end closes since 1932-06, for the historical rank
 
 Run by .github/workflows/update.yml on a daily cron. No secrets required —
 Yahoo Finance's chart endpoint is public and unauthenticated.
@@ -151,6 +152,49 @@ def build_months(rows, n=15):
     return out
 
 
+def altitude_changes(rows):
+    """Altitude change in points vs. the previous close, one month ago and one
+    year ago (last close on or before the same calendar day). None if the
+    fetched rows don't reach back that far."""
+    d, c = rows[-1][0], rows[-1][1]
+    now = position(c, t_of(d))
+
+    def back(months):
+        y, m = divmod(d.year * 12 + d.month - 1 - months, 12)
+        target = datetime.date(y, m + 1, min(d.day, days_in_month(y, m + 1)))
+        past = [r for r in rows if r[0] <= target]
+        return past[-1] if past else None
+
+    refs = {"d1": rows[-2] if len(rows) > 1 else None, "m1": back(1), "y1": back(12)}
+    return {k: None if r is None else
+            {"date": f"{r[0]}", "pt": round(now - position(r[1], t_of(r[0])), 2)}
+            for k, r in refs.items()}
+
+
+def update_history(closes, rows):
+    """Add month-end closes of finished months to the 1932-06+ history."""
+    last = rows[-1][0]
+    out = dict(closes)
+    for d, c, *_ in rows:                       # ascending: last close wins
+        if (d.year, d.month) < (last.year, last.month) and f"{d:%Y-%m}" not in closes:
+            out[f"{d:%Y-%m}"] = round(c, 2)
+    return dict(sorted(out.items()))
+
+
+def historical_rank(closes, close, date):
+    """Where today's close ranks among finished months' closes since 1932-06.
+    Uses month-start channel lines on both sides, the same basis as the page's
+    distribution section."""
+    def t0(ym):
+        return int(ym[:4]) + (int(ym[5:]) - 1) / 12.0
+
+    cur = position(close, t0(f"{date:%Y-%m}"))
+    past = [position(c, t0(ym)) for ym, c in closes.items() if ym < f"{date:%Y-%m}"]
+    higher = sum(p > cur for p in past)
+    return {"since": min(closes), "months": len(past), "higher": higher,
+            "top_pct": round(higher / len(past) * 100, 1)}
+
+
 def main():
     os.makedirs(DATA_DIR, exist_ok=True)
     try:
@@ -172,6 +216,18 @@ def main():
         "channel": {"slope_pct_pa": round(math.expm1(BU) * 100, 3),
                     "width_x": round(math.exp(WIDTH), 3)},
     }
+    # Extras: a problem here must never block the core daily reading.
+    try:
+        latest["chg"] = altitude_changes(daily)
+        hist_path = os.path.join(DATA_DIR, "history.json")
+        with open(hist_path, encoding="utf-8") as f:
+            closes = update_history(json.load(f)["closes"], daily)
+        latest["rank"] = historical_rank(closes, close, date)
+        with open(hist_path, "w", encoding="utf-8") as f:
+            json.dump({"closes": closes}, f, separators=(",", ":"))
+    except Exception as e:                                   # noqa: BLE001
+        print(f"change/rank skipped: {type(e).__name__}: {e}", file=sys.stderr)
+
     with open(os.path.join(DATA_DIR, "latest.json"), "w", encoding="utf-8") as f:
         json.dump(latest, f, ensure_ascii=False, separators=(",", ":"))
 
