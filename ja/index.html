@@ -179,6 +179,25 @@ padding:10px 14px;margin:12px 0;font-size:13px;border-radius:0 6px 6px 0}
 .dl{font-size:11px;fill:var(--mut)}
 .dt2{font-size:12px;fill:var(--ink2);font-weight:700}
 .dax{stroke:var(--line);stroke-width:1}
+.pt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.pt h5{font-size:13.5px;margin:0 0 6px;line-height:1.6}
+.pt dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;line-height:1.75}
+.pt dt{color:var(--mut);font-weight:600;white-space:nowrap}.pt dd{margin:0}
+.vtab{overflow-x:auto}
+.vtab td+td,.vtab th+th{white-space:nowrap}
+@media(max-width:640px){.vtab td,.vtab th{padding:6px 5px}}
+.vtab td small{display:block;color:var(--mut);font-size:11.5px;line-height:1.5}
+.vch{position:relative;margin-top:16px}
+.vch svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.vch svg:focus-visible{outline:2px solid var(--s1);outline-offset:3px}
+.vch .ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.vch .lb{fill:var(--ink2);font-size:12px;font-weight:700}
+.vch .gr{stroke:var(--grid);stroke-width:1}
+.vch .a{stroke:var(--s1);stroke-width:2;fill:none;stroke-linejoin:round}
+.vch .b{stroke:var(--s2);stroke-width:2;fill:none;stroke-linejoin:round;stroke-dasharray:7 4}
+.vch .tip{position:absolute;top:4px;pointer-events:none;background:var(--surf);
+border:1px solid var(--line);border-radius:7px;padding:7px 11px;font-size:12px;line-height:1.6;
+box-shadow:0 6px 22px rgba(0,0,0,.16);display:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;font-size:13px}
 .links a{color:var(--s1)}
 </style>
@@ -640,7 +659,79 @@ N(50.58, 18.91²)。<b>チャネル中心の 50% が平均・中央値の両方�
 <thead><tr><th>引出率</th><th>固定2年バッファ</th><th>高度連動バッファ</th></tr></thead>
 <tbody><tr><td>3.0%</td><td>100.0%</td><td>100.0%</td></tr><tr><td>3.5%</td><td>100.0%</td><td>100.0%</td></tr><tr><td><b>4.0%</b></td><td><b>95.5%</b></td><td><b>97.2%</b></td></tr><tr><td>4.5%</td><td>87.5%</td><td>89.7%</td></tr><tr><td>5.0%</td><td>80.4%</td><td>81.6%</td></tr></tbody></table>
 <p>現金を無利息のまま放置せず実際のT-bill金利で運用したことで、この生存率はトリニティスタディの一般的な数字（4%で95%以上とされることが多い）に近い水準になっています。</p>
-<p class="fc">777の開始点は市場サイクルが大きく重複しており（大恐慌、1970年代、2008年などを繰り返し数えています）、この自己相関を補正すると、実質的な独立サンプル数は戦略によって<b>25〜39件程度</b>にとどまります。固定と高度連動の差（引出率によって0〜2ポイント程度）は、このサンプル数ではノイズの範囲内で、「高度に応じて現金を調整すると有利」と言える強い根拠にはなりません。このページの他の箇所と同様に、これはこの指標を資産配分の判断材料にすることを勧める趣旨ではありません。</p></div></details>
+<p class="fc">777の開始点は市場サイクルが大きく重複しており（大恐慌、1970年代、2008年などを繰り返し数えています）、この自己相関を補正すると、実質的な独立サンプル数は戦略によって<b>25〜39件程度</b>にとどまります。固定と高度連動の差（引出率によって0〜2ポイント程度）は、このサンプル数ではノイズの範囲内で、「高度に応じて現金を調整すると有利」と言える強い根拠にはなりません。このページの他の箇所と同様に、これはこの指標を資産配分の判断材料にすることを勧める趣旨ではありません。</p></div></details><details class="det" id="valDet"><summary><span class="no">11</span>高度は、このあとどう動きやすいか（利益と割高さから読む）</summary><div class="body">
+<p>高度が上がる理由は2つあります。<b>企業の利益が増えた</b>か、<b>利益のわりに株価が高くなった（割高になった）</b>かです。
+同じ高度でも、どちらで上がったかによって、その後に起きやすいことが変わります。</p>
+<div class="warn2"><b>先に結論（2026年12月時点）</b><br>
+2017年末から高度は約26ポイント上がりました。<b>半分強（約14ポイント）は利益の伸び、残り（約12ポイント）は割高になった分</b>です。
+利益の裏付けがある点は、割高さだけで上がった1937年や2000年の天井と違います。
+ただし割高さはすでに2000年の天井に近く、<b>利益の伸びが鈍ると高度は下がりやすい</b>状態です。</div>
+
+<h4>グラフの見方</h4>
+<ul>
+<li><b style="color:var(--s1)">青い線（CAPE）</b>：いまの割高さ。株価が、過去10年の平均利益（インフレ調整後）の何倍かを表します。株価が利益より速く上がると、上に動きます</li>
+<li><b style="color:var(--s2)">橙の点線</b>：高度100%（天井）に届くときの CAPE。平均利益の伸びが天井の伸び（年7.3%）より速いと下がり、遅いと上がります</li>
+<li><b>2本の間隔</b>：天井までの距離。青が橙に重なると、高度100%です</li>
+</ul>
+<div id="valCard">
+  <div class="vch" id="vch"><svg id="vsv" tabindex="0" role="img" aria-label="CAPEと、高度100%になるときのCAPEの推移（1932年から現在）"></svg><div class="tip" id="vtip"></div></div>
+  <div class="lg">
+    <span><i class="k2 l" style="background:var(--s1)"></i>実際のCAPE</span>
+    <span><i class="k2 l" style="background:repeating-linear-gradient(90deg,var(--s2) 0 5px,transparent 5px 8px)"></i>高度100%になるときのCAPE</span>
+  </div>
+  <div class="vtab"><table>
+    <thead><tr><th></th><th>現在</th><th>2000年3月</th><th>1937年2月</th></tr></thead>
+    <tbody id="valRows"></tbody>
+  </table></div>
+  <p class="fc" id="valAsof"></p>
+</div>
+
+<h4>どう動いたら、何が起きやすいか</h4>
+<div class="pt"><h5>① 青が上がって橙に近づく ＝ 利益より株価が速く上がっている</h5><dl>
+<dt>起きやすいこと</dt><dd><b>天井の近くで止まり、その後に大きく下がる</b></dd>
+<dt>理由</dt><dd>割高さだけで上がった株価は、買い手の期待が続く間しか支えられません。期待がしぼむと、利益が減らなくても株価は下がります</dd>
+<dt>過去</dt><dd>高度90%を超えた2回とも、このあと半値以下になりました。1937年は高度98%から5年で17%へ、2000年は95%から9年で9%へ下がっています</dd></dl></div>
+<div class="pt"><h5>② 橙が下がって青に近づく ＝ 物価高の分を除いても、利益が速く伸びている</h5><dl>
+<dt>起きやすいこと</dt><dd><b>割高にならずに高度が上がる。</b>続けば、高度100%を超えることもありえます</dd>
+<dt>理由</dt><dd>株価が利益と同じ速さで上がるだけで、天井に近づくためです。①と違い、上昇に利益の裏付けがあります</dd>
+<dt>過去</dt><dd>はっきり当てはまるのは2017年末からの現在だけです（平均利益は年9.8%増、物価の上昇を除いても年約6%増）。<b>この先どうなったかの前例はありません</b></dd></dl></div>
+<div class="pt"><h5>③ 橙が下がるが、青はもっと下がる ＝ 物価高で利益がふくらみ、金利も上がっている</h5><dl>
+<dt>起きやすいこと</dt><dd><b>利益が増えているのに、高度は下がる</b></dd>
+<dt>理由</dt><dd>金利が上がると、株を買わなくても債券で利息を得られます。株に高い値段を払う人が減り、CAPE が下がるためです</dd>
+<dt>過去</dt><dd>1965年末〜1982年。平均利益は年9.1%伸びましたが、物価も年7.0%上がりました。CAPE は24倍から7倍へ、高度は71%から5%へ下がっています</dd></dl></div>
+<div class="pt"><h5>④ 青が大きく下がり、橙から遠く離れている ＝ 利益のわりに株価が安い</h5><dl>
+<dt>起きやすいこと</dt><dd><b>その後10年のリターンが高くなる</b></dd>
+<dt>理由</dt><dd>悪い見通しがすでに株価に入っているので、利益が普通に戻るだけでも株価が上がりやすいためです</dd>
+<dt>過去</dt><dd>高度30%未満だった4つの時期（1941〜42年、1948〜49年、1974〜85年、2008〜11年）は、どの月から持っても10年後の実質リターンがプラスで、平均は年10.1%でした</dd></dl></div>
+
+<h4>いまはどの形か（2026年12月時点）</h4>
+<p><b>②の形で上がってきましたが、①と③の弱点も持っています。</b></p>
+<ul>
+<li><b>②の面</b>：2017年末から、橙は65倍から53倍へ下がりました。利益が天井より速く伸びたためです</li>
+<li><b>①の面</b>：青も32倍から38倍へ上がり、2000年3月の43倍に近づいています</li>
+<li><b>③の面</b>：直近5年の物価上昇は年3.9%、長期金利は約5%です。インフレが長引くと CAPE は下がりやすくなります</li>
+</ul>
+<p>参考までに、高度75%以上だった過去の2つの時期（1933〜37年、1997〜2001年）では、その後10年の実質リターンは<b>平均で年0.3%</b>でした。
+全期間の平均は年6.9%です。</p>
+
+<h4>10年後の高度は、利益と割高さでどう変わるか</h4>
+<p>現在の値から計算した試算です。予想ではなく、「こうなれば、こうなる」という計算結果です。</p>
+<div class="vtab"><table>
+<thead><tr><th>平均利益の伸び（10年間）</th><th>CAPE が今のまま</th><th id="valAvgH">CAPE が過去30年の平均に戻る</th></tr></thead>
+<tbody id="valSim"></tbody></table></div>
+<p id="valSimNote"></p>
+
+<h4>この読み方は、どこまで信用できるか</h4>
+<ul>
+<li><b>計算で決まる部分は確実です。</b>「利益が天井より速く伸びれば橙は下がる」「割高さが同じなら高度は上がる」は、定義からそうなります</li>
+<li><b>「起きやすいこと」は弱い根拠しかありません。</b>94年分のデータでも、①は2回、③は1回、④は4回しか起きていません</li>
+<li><b>高度だけで将来は予測できません。</b>過去のデータでは、高度が高いほどその後10年のリターンが低い関係が見えます。
+しかし、予測力のない架空の相場2,000本に同じように線を引いても、33%で実際以上に強い関係が出ました。
+その時点までのデータだけで線を引き直すと、関係はほぼ消えます</li>
+</ul>
+<p>売買の合図ではなく、「いまの高さが何に支えられているか」を確かめるために使ってください。</p>
+<p class="fc">リターンは実質・配当込みの年率、株価は月中平均、期間は1932年6月〜2026年12月です。このため、高値と安値で測る4節の数値とは少し異なります。
+④の10年後の結果は2016年12月までの開始分です。株価・利益・物価・長期金利は Robert Shiller のデータによります。</p></div></details>
 
 <footer>
   チャネル: 1937-03 高値 18.67 と 2000-03 高値 1,552.87 を結ぶ接線の延長 ／
@@ -652,6 +743,71 @@ N(50.58, 18.91²)。<b>チャネル中心の 50% が平均・中央値の両方�
 </div>
 
 <script>
+// 11節 利益と割高さ: 株価は latest.json（日次）、利益・実質金利は valuation.json（Shiller、月次）
+(function(){
+  const $=id=>document.getElementById(id), n1=v=>v.toFixed(1);
+  let V=null,L=null;
+  const ymAt=i=>{const k=1932*12+5+i;return Math.floor(k/12)+'年'+(k%12+1)+'月';};
+  const pct=v=>(v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+  function text(){
+    if(!V||!L)return;
+    const cape=L.close/V.e10, ceil=L.levels['100']/V.e10, ecy=100/cape-V.real_rate, r=V.ref;
+    const BU=0.070173684970, WD=1.487041168721, h=V.cape.slice(-360), avg=h.reduce((p,q)=>p+q,0)/h.length;
+    const at=(g,c)=>L.alt_c+(10*(Math.log(1+g/100)-BU)+Math.log(c/cape))/WD*100;
+    $('valAvgH').innerHTML='CAPE が過去30年の平均<br>（'+n1(avg)+'倍）に戻る';
+    $('valSim').innerHTML=[[4,'低成長'],[5.8,'1960〜2017年と同じ'],[9.8,'2017年末〜現在と同じ'],[13,'AI などで利益が急増']].map(([g,t])=>
+      '<tr><td>年'+g+'%<small>'+t+'</small></td>'+[cape,avg].map(c=>{const v=at(g,c);return '<td>'+(v>=100?'<b>'+n1(v)+'%</b>':n1(v)+'%')+'</td>';}).join('')+'</tr>').join('');
+    const yr=g=>Math.log(ceil/cape)/(Math.log(1+g/100)-BU);
+    $('valSimNote').innerHTML='割高さが今のままなら、高度100%に届くまでの期間は、利益の伸びが年9.8%で<b>約'+Math.round(yr(9.8))+'年</b>、年13%で<b>約'+Math.round(yr(13))+'年</b>です。'+
+      '伸びが年7.3%以下なら、割高さがさらに進まない限り届きません。また、CAPE が過去30年の平均に戻るだけで、高度は約'+Math.round(Math.log(cape/avg)/WD*100)+'ポイント下がります。';
+    const row=(t,sub,a,k,f)=>'<tr><td>'+t+(sub?'<small>'+sub+'</small>':'')+'</td><td><b>'+f(a)+'</b></td><td>'+f(r[1][k])+'</td><td>'+f(r[0][k])+'</td></tr>';
+    const x=v=>n1(v)+'倍';
+    $('valRows').innerHTML=row('高度','',L.alt_c,'alt',v=>n1(v)+'%')+
+      row('CAPE','割高さ（青い線）',cape,'cape',x)+
+      row('高度100%になるときの CAPE','天井に届く割高さ（橙の点線）',ceil,'ceil',x)+
+      row('ECY','低いほど、債券と比べて株が割高',ecy,'ecy',pct);
+    $('valAsof').textContent='ECY は CAPE の逆数から実質金利を引いた値です。現在の値は '+L.date+' の終値で計算し、利益と金利は '+V.asof+' 時点の Shiller データ（最近の利益は推定を含む）を使っています。過去の値は月中平均の株価によるため、他の節と少し異なります。';
+  }
+  let w0=0;
+  let synced=false;
+  function sync(){ // グラフ右端を表の現在値に揃える。Shiller の最終月より先の月なら点を足す
+    if(!V||!L||synced)return; synced=true;
+    const mi=s=>+s.slice(0,4)*12+ +s.slice(5,7), k=mi(L.date)-mi(V.asof);
+    if(k<0)return;
+    const at=V.cape.length-1+k;
+    for(let i=k?V.cape.length:at;i<=at;i++){V.cape[i]=L.close/V.e10;V.ceil[i]=L.levels['100']/V.e10;V.alt[i]=L.alt_c;}
+  }
+  function draw(){
+    const box=$('vch'), W=Math.round(box.clientWidth); if(!V||!W)return; w0=W;
+    const H=W<520?230:270, m={l:30,r:W<520?84:104,t:14,b:24}, n=V.cape.length, top=70;
+    const X=i=>m.l+(W-m.l-m.r)*i/(n-1), Y=v=>m.t+(H-m.t-m.b)*(1-v/top);
+    const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+    let g='';
+    for(let v=0;v<=60;v+=20)g+='<line class="gr" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="ax" x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+    for(let y=1940;y<=2020;y+=W<520?40:20)g+='<text class="ax" x="'+X((y-1932)*12-5)+'" y="'+(H-6)+'" text-anchor="middle">'+y+'</text>';
+    g+='<path class="b" d="'+path(V.ceil)+'"/><path class="a" d="'+path(V.cape)+'"/>';
+    [[56,'1937年',-9,'end'],[813,'2000年',-14,'middle']].forEach(([i,t,dy,an])=>{
+      g+='<circle cx="'+X(i)+'" cy="'+Y(V.cape[i])+'" r="4.5" fill="var(--s1)" stroke="var(--surf)" stroke-width="2"/><text class="lb" x="'+X(i)+'" y="'+(Y(V.ceil[i])+dy)+'" text-anchor="'+an+'">'+t+'</text>';});
+    const e=n-1;
+    g+='<text class="lb" x="'+(X(e)+8)+'" y="'+(Y(V.ceil[e])+4)+'">天井 '+n1(V.ceil[e])+'倍</text><text class="lb" x="'+(X(e)+8)+'" y="'+(Y(V.cape[e])+4)+'">実際 '+n1(V.cape[e])+'倍</text>';
+    g+='<g id="vcr" style="display:none"><line y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="var(--ink2)" stroke-dasharray="3 3"/><circle r="4" fill="var(--s2)" stroke="var(--surf)" stroke-width="2"/><circle r="4" fill="var(--s1)" stroke="var(--surf)" stroke-width="2"/></g>';
+    const sv=$('vsv'); sv.setAttribute('viewBox','0 0 '+W+' '+H); sv.innerHTML=g;
+    const cr=$('vcr'), tip=$('vtip'); let cur=e;
+    const show=i=>{cur=i=Math.max(0,Math.min(e,i));cr.style.display='';
+      const l=cr.children[0];l.setAttribute('x1',X(i));l.setAttribute('x2',X(i));
+      [V.ceil,V.cape].forEach((a,k)=>{const c=cr.children[k+1];c.setAttribute('cx',X(i));c.setAttribute('cy',Y(a[i]));});
+      tip.innerHTML='<b>'+ymAt(i)+'</b><br>高度 '+n1(V.alt[i])+'%<br>実際の CAPE '+n1(V.cape[i])+'倍<br>高度100%なら '+n1(V.ceil[i])+'倍';
+      tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(X(i)+14+tw>W?Math.max(0,X(i)-14-tw):X(i)+14)+'px';};
+    const hide=()=>{cr.style.display='none';tip.style.display='none';};
+    sv.onpointermove=sv.onpointerdown=ev=>{const b=sv.getBoundingClientRect();show(Math.round(((ev.clientX-b.left)*W/b.width-m.l)/(W-m.l-m.r)*e));};
+    sv.onpointerleave=sv.onblur=hide;
+    sv.onkeydown=ev=>{const d={ArrowLeft:-12,ArrowRight:12}[ev.key];if(d){ev.preventDefault();show(cur+d);}};
+  }
+  window.__valSet=d=>{L=d;sync();text();draw();};
+  fetch('../data/valuation.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(v=>{V=v;sync();text();draw();if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.round($('vch').clientWidth)!==w0)draw();}).observe($('vch'));})
+    .catch(()=>{$('valCard').style.display='none';});
+})();
 const F=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(2);
 const BAND={100:'天井',98:'警戒',95:'注意',75:'',50:'巡航',25:'',0:'地表'};
 // 静的サイト化版: データはGitHub Actionsが日次生成する data/*.json を直接参照
@@ -688,6 +844,7 @@ fetch(API,{cache:'no-store'}).then(r=>{
     s.textContent='⚠ データが '+age.toFixed(1)+' 日前のものです。'+
       'GitHub Actions の日次更新が停止している可能性があります。';}
   if(window.__lchSetLatest)window.__lchSetLatest(d);
+  if(window.__valSet)window.__valSet(d);
 }).catch(e=>{
   const s=document.getElementById('stale');s.style.display='block';
   s.textContent='⚠ 最新値を取得できませんでした: '+e.message;});
@@ -1240,6 +1397,7 @@ draw();
 })();</script>
 <script>
 (function(){
+  if(location.hostname!=='spxaltimeter.github.io')return; // ローカル確認は集計しない
   try{
     var u='https://spx-altimeter-bot.spxaltimeter.workers.dev/beacon?p='
       +encodeURIComponent(location.pathname)+'&r='+encodeURIComponent(document.referrer);

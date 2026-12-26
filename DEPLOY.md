@@ -17,6 +17,7 @@ are all free at this scale.
 | File | What it is |
 |---|---|
 | `index.html` | The public page (built from the other files below — see "Rebuilding" at the bottom) |
+| `build_valuation.py`, `data/valuation.json` | Section 11's earnings and rates, rebuilt from Robert Shiller's `ie_data.xls` about once a week by the same workflow. If that fetch fails, the previous file stays in place |
 | `data/latest.json`, `data/weeks.json` | Sample data, already fetched once so the page isn't empty on first load |
 | `fetch_public.py` | The daily data updater (no personal info, no LINE dependency) |
 | `.github/workflows/update.yml` | Runs `fetch_public.py` on a cron and commits the result |

@@ -30,11 +30,20 @@ jobs:
       - name: Fetch latest S&P 500 data and rebuild data/*.json
         run: python fetch_public.py
 
+      # Earnings and rates for section 11 (monthly data; the script itself only
+      # refetches every 6 days). A failure keeps the previous file and must not
+      # block the daily price update.
+      - name: Refresh data/valuation.json from Shiller's data
+        continue-on-error: true
+        run: |
+          pip install --quiet xlrd==2.0.2
+          python build_valuation.py
+
       - name: Commit and push if data changed
         run: |
           git config user.name "spx-altimeter-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/latest.json data/weeks.json data/months.json data/history.json
+          git add data/latest.json data/weeks.json data/months.json data/history.json data/valuation.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
